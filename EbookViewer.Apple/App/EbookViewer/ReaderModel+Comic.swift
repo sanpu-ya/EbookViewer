@@ -64,7 +64,7 @@ extension ReaderModel {
             comicPage = 0
             loading = false
             hideLoading()
-            let pos = positions.get(url.path)
+            let pos = positions.get(url)
             comicPairAnchor = pos?.comicAnchor.flatMap { $0 > 0 && $0 < loaded.pageCount ? $0 : nil }
             setComicPage(pos?.spineIndex ?? 0)
         } catch {
@@ -291,7 +291,7 @@ extension ReaderModel {
 
     func saveComicPosition() {
         guard comic != nil, let bookURL else { return }
-        positions.set(bookURL.path, spineIndex: comicPage, fraction: 0, comicAnchor: comicPairAnchor)
+        positions.set(bookURL, spineIndex: comicPage, fraction: 0, comicAnchor: comicPairAnchor)
         positions.save()
     }
 }

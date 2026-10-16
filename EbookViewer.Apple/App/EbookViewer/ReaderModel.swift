@@ -246,7 +246,7 @@ final class ReaderModel: BookContentProvider {
             windowTitle = title + " - EbookViewer"
             buildTocList(loaded)
 
-            let pos = positions.get(url.path)
+            let pos = positions.get(url)
             let spine = (pos != nil && pos!.spineIndex >= 0 && pos!.spineIndex < loaded.spine.count) ? pos!.spineIndex : Self.firstLinearSpine(loaded)
             let initial = pos != nil ? InitialPosition.fraction(pos!.fraction) : .page(0)
             loading = false
@@ -717,7 +717,7 @@ final class ReaderModel: BookContentProvider {
 
     /// 存在するファイルだけの履歴。
     var existingRecentFiles: [RecentFile] {
-        settings.recentFiles.filter { $0.bookmark != nil || FileManager.default.fileExists(atPath: $0.path) }
+        settings.recentFiles.filter(\.isAvailable)
     }
 
     // MARK: - 目次
@@ -782,7 +782,7 @@ final class ReaderModel: BookContentProvider {
         }
         guard book != nil, let bookURL, spineIndex >= 0 else { return }
         let fraction = pages > 1 ? Double(page) / Double(pages - 1) : 0
-        positions.set(bookURL.path, spineIndex: spineIndex, fraction: fraction)
+        positions.set(bookURL, spineIndex: spineIndex, fraction: fraction)
         positions.save()
     }
 

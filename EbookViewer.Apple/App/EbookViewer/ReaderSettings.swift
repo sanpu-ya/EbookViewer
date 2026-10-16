@@ -10,6 +10,44 @@ enum AppDirectories {
         return dir
     }()
 
+    // MARK: - 覚えておくパス
+
+    /// データディレクトリの中のファイルを指す印。
+    ///
+    /// データディレクトリの絶対パスにはアプリのコンテナ ID が入っていて、
+    /// アプリを入れ直すと変わってしまう (シミュレーターは install のたび、実機も削除して入れ直すたび)。
+    /// 絶対パスのまま覚えると、同梱サンプルのように中身が残っていても
+    /// 履歴と読書位置が切れてしまうので、データディレクトリからの相対パスとして覚える。
+    static let dataPathPrefix = "@data/"
+
+    /// 設定に覚えるパス。データディレクトリの中なら "@data/..." にする。
+    static func storablePath(for url: URL) -> String {
+        let base = data.standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        guard path.hasPrefix(base + "/") else { return url.path }
+        return dataPathPrefix + String(path.dropFirst(base.count + 1))
+    }
+
+    /// 覚えたパスを、いまのデータディレクトリをもとに URL へ戻す。
+    static func url(forStoredPath path: String) -> URL {
+        guard isDataPath(path) else { return URL(fileURLWithPath: path) }
+        return data.appendingPathComponent(String(path.dropFirst(dataPathPrefix.count)))
+    }
+
+    static func isDataPath(_ path: String) -> Bool {
+        path.hasPrefix(dataPathPrefix)
+    }
+
+    /// 古い設定に絶対パスで残っているデータディレクトリ内のファイルを "@data/..." に直す。
+    /// (コンテナ ID が変わったあとの、実在しない昔のパスも拾えるように名前で見る)
+    static func migratedPath(_ path: String) -> String {
+        if isDataPath(path) { return path }
+        guard let marker = path.range(of: "/Application Support/EbookViewer/", options: .caseInsensitive) else {
+            return path
+        }
+        return dataPathPrefix + String(path[marker.upperBound...])
+    }
+
     /// 未処理エラーの記録。
     static func logError(_ message: String) {
         append("[\(Date())] \(message)\n\n", to: "error.log")
@@ -43,6 +81,9 @@ enum AppDirectories {
 }
 
 /// 最近開いたファイル。サンドボックス外のファイルへ再アクセスできるようブックマークも持つ。
+///
+/// `path` はアプリのデータディレクトリの中なら "@data/..." (相対)、それ以外は絶対パス
+/// (`AppDirectories.storablePath(for:)` を通したもの)。
 struct RecentFile: Codable, Equatable, Identifiable {
     var path: String
     var bookmark: Data?
@@ -50,9 +91,26 @@ struct RecentFile: Codable, Equatable, Identifiable {
     var id: String { path }
     var name: String { URL(fileURLWithPath: path).lastPathComponent }
 
+    /// アプリのデータディレクトリの中のファイル (同梱サンプルなど)。
+    var isInDataDirectory: Bool { AppDirectories.isDataPath(path) }
+
+    /// メニューに出してよいか。
+    ///
+    /// データディレクトリの中は必ず読めるので、実在するかどうかだけで決められる。
+    /// その外はサンドボックスの外にあることがあり、スコープ付きアクセスを始めるまで
+    /// `fileExists` が通らない (macOS のユーザー選択ファイルなど) ので、
+    /// ブックマークがあれば残す。
+    var isAvailable: Bool {
+        if isInDataDirectory { return FileManager.default.fileExists(atPath: resolveURL().path) }
+        return bookmark != nil || FileManager.default.fileExists(atPath: path)
+    }
+
     /// ブックマークから URL を復元する (失敗したらパスから)。
     /// サンドボックスでは、この URL に対して startAccessingSecurityScopedResource() を呼ばないと読めない。
     func resolveURL() -> URL {
+        // データディレクトリの中は、いまのディレクトリから組み立て直す。
+        // ブックマークは昔のコンテナを指していることがあるので使わない
+        if isInDataDirectory { return AppDirectories.url(forStoredPath: path) }
         if let bookmark {
             var stale = false
             #if os(macOS)
@@ -70,11 +128,14 @@ struct RecentFile: Codable, Equatable, Identifiable {
         } else {
             AppDirectories.trace("recent has no bookmark \(path)")
         }
-        return URL(fileURLWithPath: path)
+        return AppDirectories.url(forStoredPath: path)
     }
 
     /// ブックマークを作る。呼び出し側で url へのスコープ付きアクセスを開始しておくこと。
     static func make(from url: URL) -> RecentFile {
+        let storable = AppDirectories.storablePath(for: url)
+        // データディレクトリの中は入れ直しでパスが変わるだけで、スコープ付きアクセスも要らない
+        if AppDirectories.isDataPath(storable) { return RecentFile(path: storable, bookmark: nil) }
         #if os(macOS)
         // entitlements は user-selected.read-only なので、読み取り専用のスコープでないと
         // "Could not open() the item" (NSCocoaErrorDomain 256) で作成に失敗する
@@ -84,11 +145,27 @@ struct RecentFile: Codable, Equatable, Identifiable {
         #endif
         do {
             let bookmark = try url.bookmarkData(options: options, includingResourceValuesForKeys: nil, relativeTo: nil)
-            return RecentFile(path: url.path, bookmark: bookmark)
+            return RecentFile(path: storable, bookmark: bookmark)
         } catch {
             AppDirectories.trace("bookmark creation failed \(url.path): \(error)")
-            return RecentFile(path: url.path, bookmark: nil)
+            return RecentFile(path: storable, bookmark: nil)
         }
+    }
+
+    /// 古い設定の履歴を読み直す。絶対パスで入っているデータディレクトリ内のファイルを
+    /// "@data/..." に直し、同じものを指す重複 (昔のコンテナのパス) は新しい方を残す。
+    static func migrated(_ files: [RecentFile]) -> [RecentFile] {
+        var seen = Set<String>()
+        var out: [RecentFile] = []
+        for file in files {
+            var entry = file
+            entry.path = AppDirectories.migratedPath(file.path)
+            // データディレクトリの中はパスから組み立てるので、昔のコンテナを指すブックマークは捨てる
+            if AppDirectories.isDataPath(entry.path) { entry.bookmark = nil }
+            guard seen.insert(entry.path.lowercased()).inserted else { continue }
+            out.append(entry)
+        }
+        return out
     }
 }
 
@@ -137,7 +214,8 @@ struct ReaderSettings: Codable {
         theme = try c.decodeIfPresent(String.self, forKey: .theme) ?? theme
         paddingPx = try c.decodeIfPresent(Int.self, forKey: .paddingPx) ?? paddingPx
         tocOpen = try c.decodeIfPresent(Bool.self, forKey: .tocOpen) ?? tocOpen
-        recentFiles = try c.decodeIfPresent([RecentFile].self, forKey: .recentFiles) ?? recentFiles
+        // 古い設定はデータディレクトリの中も絶対パスで覚えている ("@data/..." に直す)
+        recentFiles = RecentFile.migrated(try c.decodeIfPresent([RecentFile].self, forKey: .recentFiles) ?? recentFiles)
         comicDirection = try c.decodeIfPresent(String.self, forKey: .comicDirection) ?? comicDirection
         comicLayout = try c.decodeIfPresent(String.self, forKey: .comicLayout) ?? comicLayout
         comicFit = try c.decodeIfPresent(String.self, forKey: .comicFit) ?? comicFit
@@ -182,8 +260,9 @@ struct ReaderSettings: Codable {
     }
 
     mutating func addRecent(_ url: URL) {
-        let old = recentFiles.first { $0.path.caseInsensitiveCompare(url.path) == .orderedSame }
-        recentFiles.removeAll { $0.path.caseInsensitiveCompare(url.path) == .orderedSame }
+        let path = AppDirectories.storablePath(for: url)
+        let old = recentFiles.first { $0.path.caseInsensitiveCompare(path) == .orderedSame }
+        recentFiles.removeAll { $0.path.caseInsensitiveCompare(path) == .orderedSame }
         var entry = RecentFile.make(from: url)
         // 新しいブックマークが作れなかったときは、以前のものを捨てない
         if entry.bookmark == nil, let oldBookmark = old?.bookmark { entry.bookmark = oldBookmark }
@@ -226,19 +305,34 @@ final class ReadingPositionStore {
     static func load() -> ReadingPositionStore {
         if let data = try? Data(contentsOf: fileURL),
            let d = try? JSONDecoder().decode([String: ReadingPosition].self, from: data) {
-            return ReadingPositionStore(d)
+            return ReadingPositionStore(migrated(d))
         }
         return ReadingPositionStore([:])
     }
 
-    private static func key(_ path: String) -> String { path.lowercased() }
-
-    func get(_ path: String) -> ReadingPosition? {
-        positions[Self.key(path)]
+    /// 古い記録はデータディレクトリの中も絶対パスを鍵にしている ("@data/..." に直す)。
+    /// 昔のコンテナのパスと同じものを指すことになったら、新しく読んだ方を残す。
+    private static func migrated(_ positions: [String: ReadingPosition]) -> [String: ReadingPosition] {
+        var out: [String: ReadingPosition] = [:]
+        for (path, position) in positions {
+            let key = Self.key(AppDirectories.migratedPath(path))
+            if let existing = out[key], existing.updatedAt >= position.updatedAt { continue }
+            out[key] = position
+        }
+        return out
     }
 
-    func set(_ path: String, spineIndex: Int, fraction: Double, comicAnchor: Int? = nil) {
-        positions[Self.key(path)] = ReadingPosition(spineIndex: spineIndex, fraction: fraction, updatedAt: Date(), comicAnchor: comicAnchor)
+    private static func key(_ path: String) -> String { path.lowercased() }
+
+    /// ファイルごとの鍵。データディレクトリの中は入れ直しでパスが変わるので相対で覚える。
+    private static func key(for url: URL) -> String { key(AppDirectories.storablePath(for: url)) }
+
+    func get(_ url: URL) -> ReadingPosition? {
+        positions[Self.key(for: url)]
+    }
+
+    func set(_ url: URL, spineIndex: Int, fraction: Double, comicAnchor: Int? = nil) {
+        positions[Self.key(for: url)] = ReadingPosition(spineIndex: spineIndex, fraction: fraction, updatedAt: Date(), comicAnchor: comicAnchor)
     }
 
     func save() {
