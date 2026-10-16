@@ -867,10 +867,9 @@ class STLayout {
             }
         }
         
-        // Calc gap and diff
+        // Calc gap
         let gap = (context.renderSize.height - total) / CGFloat(tokenCount)
-        let diff = context.renderSize.height - total
-        
+
         // 中央ぞろえ (EbookViewer)
         if context.isCentered(at: runIdRange.lowerBound) {
             let dy = (context.renderSize.height - total) * 0.5

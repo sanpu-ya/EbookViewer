@@ -159,8 +159,7 @@ class STTextSubstitutionGlyph {
                 switch substFormat {
                     // Subst format 1
                 case 1:
-                    // Read delta glyph ID
-                    let deltaGlyphId = tmp6.readBigEndianUInt16()
+                    // Skip delta glyph ID (not used until subst format 1 is implemented)
                     tmp6 = tmp6.advanced(by: 2)
 
                     print("Not implemented yet, subst format 1")
@@ -306,7 +305,7 @@ class STTextSubstitutionGlyph {
 
             // Read Script table
             let scriptTablePtr = scriptListTablePtr.advanced(by: Int(scriptRecordOffset))
-            var tmp2 = scriptTablePtr
+            let tmp2 = scriptTablePtr
             let defaultLangSysOffset = tmp2.readBigEndianUInt16()
 
             if defaultLangSysOffset != 0 {
