@@ -22,17 +22,22 @@
 		6C0D8F72F7701B3F20A4D78A /* StoneEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 040380A9C090FCEC2F25920B /* StoneEngine */; };
 		8D60B9D725F46E0724A0B31F /* EbookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 32479F38941AE21D530C2399 /* EbookCore */; };
 		8F77234E81571097201F26CC /* BookTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7F1BDBD55A9A1F3B8CDE6C2 /* BookTextView.swift */; };
+		928AA2DA9E0EA4D3A2BAC45C /* kumo-no-ito.epub in Resources */ = {isa = PBXBuildFile; fileRef = 0DEAEFBD751828F3DA626153 /* kumo-no-ito.epub */; };
 		92FF7CDAAA471E3F0FC948D7 /* ComicThumbnailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5C17092804D0DAC697732D /* ComicThumbnailsView.swift */; };
+		99F236D349D90714EABAB83D /* SampleBooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC8E453FF95EBA69D62394D /* SampleBooks.swift */; };
 		C148ECA9D9A95BD5E5F0CCB4 /* PdfComicLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90195AC5FD54B0038BE4A26 /* PdfComicLoader.swift */; };
 		D6DB5D56AD9BF2442185391A /* EbookViewer.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9AF6484DE06C5795E5BBAD24 /* EbookViewer.txt */; };
 		DAA3FECF3165C1FC1392ADCA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15052BD8A4B5D5DCF4B311D9 /* ContentView.swift */; };
 		E884ED7B60D667B568E61DB2 /* unrar.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8192C12223348846FDBAC806 /* unrar.txt */; };
 		EB8E637D0269F7FEF91D747F /* ReaderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E2B2E5BB3E136C3AA10410 /* ReaderSettings.swift */; };
 		ECEAEF9A0FC4D329609792D2 /* ReaderModel+Comic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8FA3D5C33C1D249457C546A /* ReaderModel+Comic.swift */; };
+		F5B3BF93A6A33D19BDF178E0 /* sample-comic.cbz in Resources */ = {isa = PBXBuildFile; fileRef = CFC251D9B62321925BF6A0B4 /* sample-comic.cbz */; };
 		FF916EC8A9034F24FD853D59 /* ReaderModel+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B2CE003E6E2F33001C0121 /* ReaderModel+Text.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0DEAEFBD751828F3DA626153 /* kumo-no-ito.epub */ = {isa = PBXFileReference; path = "kumo-no-ito.epub"; sourceTree = "<group>"; };
+		0FC8E453FF95EBA69D62394D /* SampleBooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleBooks.swift; sourceTree = "<group>"; };
 		124754E0570FF2D1CA8393A5 /* ReaderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderModel.swift; sourceTree = "<group>"; };
 		15052BD8A4B5D5DCF4B311D9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		217ADFA3C5588E8BE13B4EA2 /* Unrar.swift.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Unrar.swift.txt; sourceTree = "<group>"; };
@@ -49,6 +54,7 @@
 		C22BF77F7D2BDECE8D927525 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		C8FA3D5C33C1D249457C546A /* ReaderModel+Comic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReaderModel+Comic.swift"; sourceTree = "<group>"; };
 		C93F5FD3102B1AE41F8BF742 /* EbookViewerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EbookViewerApp.swift; sourceTree = "<group>"; };
+		CFC251D9B62321925BF6A0B4 /* sample-comic.cbz */ = {isa = PBXFileReference; path = "sample-comic.cbz"; sourceTree = "<group>"; };
 		D710CB04DFDBA3081752DFFA /* TocView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TocView.swift; sourceTree = "<group>"; };
 		DEC6D9CAD3D8FCB1D1EEE04C /* EbookViewer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EbookViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E0B2CE003E6E2F33001C0121 /* ReaderModel+Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReaderModel+Text.swift"; sourceTree = "<group>"; };
@@ -71,6 +77,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0BC257CEB4ACFA298637A75F /* Samples */ = {
+			isa = PBXGroup;
+			children = (
+				0DEAEFBD751828F3DA626153 /* kumo-no-ito.epub */,
+				CFC251D9B62321925BF6A0B4 /* sample-comic.cbz */,
+			);
+			path = Samples;
+			sourceTree = "<group>";
+		};
 		207F48FB8D87A3E4F1F9C8F2 = {
 			isa = PBXGroup;
 			children = (
@@ -123,8 +138,10 @@
 				C8FA3D5C33C1D249457C546A /* ReaderModel+Comic.swift */,
 				E0B2CE003E6E2F33001C0121 /* ReaderModel+Text.swift */,
 				78E2B2E5BB3E136C3AA10410 /* ReaderSettings.swift */,
+				0FC8E453FF95EBA69D62394D /* SampleBooks.swift */,
 				D710CB04DFDBA3081752DFFA /* TocView.swift */,
 				D6C9D9DB19FAF0E81A7453BC /* Licenses */,
+				0BC257CEB4ACFA298637A75F /* Samples */,
 			);
 			path = EbookViewer;
 			sourceTree = "<group>";
@@ -212,6 +229,8 @@
 				5511663DC8B6709AF5BBDC90 /* Localizable.xcstrings in Resources */,
 				4AB2DC5C8E6AFE5680C6B09F /* StoneEngine.txt in Resources */,
 				39EADB9C656979B6DA0AC5C1 /* Unrar.swift.txt in Resources */,
+				928AA2DA9E0EA4D3A2BAC45C /* kumo-no-ito.epub in Resources */,
+				F5B3BF93A6A33D19BDF178E0 /* sample-comic.cbz in Resources */,
 				E884ED7B60D667B568E61DB2 /* unrar.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -237,6 +256,7 @@
 				FF916EC8A9034F24FD853D59 /* ReaderModel+Text.swift in Sources */,
 				31F95C92DB8253C78BB01548 /* ReaderModel.swift in Sources */,
 				EB8E637D0269F7FEF91D747F /* ReaderSettings.swift in Sources */,
+				99F236D349D90714EABAB83D /* SampleBooks.swift in Sources */,
 				48B1785C9A17E8F454503939 /* TocView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

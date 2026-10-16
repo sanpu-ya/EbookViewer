@@ -158,6 +158,8 @@ struct ContentView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Button("Open File…") { showOpenPanel = true }
+                .buttonStyle(.borderedProminent)
+            sampleButtons
             #if os(macOS)
             Text("Turn pages: ← → / Page Up Page Down / Space / scroll wheel / click the left or right edge")
                 .font(.caption)
@@ -171,6 +173,29 @@ struct ContentView: View {
         }
         .frame(maxWidth: 480)
         .padding()
+    }
+
+    /// 手元にファイルが無くても読み始められるように、同梱サンプルを開く導線を初期画面に置く。
+    private var sampleButtons: some View {
+        VStack(spacing: 8) {
+            Text("No book at hand? Open one of the samples included with the app.")
+                .font(.callout)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                // ボタンの行に合わせて横に伸びてしまうので、折り返しは縦に逃がす
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                ForEach(SampleBook.allCases) { sample in
+                    Button {
+                        Task { await model.openSample(sample) }
+                    } label: {
+                        Label(sample.label, systemImage: sample.systemImage)
+                    }
+                }
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(.top, 8)
     }
 
     private var loadingOverlay: some View {

@@ -207,6 +207,19 @@ final class ReaderModel: BookContentProvider {
         Task { await openFile(recent.resolveURL()) }
     }
 
+    /// 同梱のサンプルを開く。バンドルから Application Support へ写してから、普通のファイルと同じ経路で開く。
+    func openSample(_ sample: SampleBook) async {
+        if loading { return }
+        do {
+            let url = try await Task.detached(priority: .userInitiated) { try sample.prepare() }.value
+            await openFile(url)
+        } catch {
+            AppDirectories.logError("prepare sample \(sample.fileName): \(error)")
+            errorMessage = String(localized: "The bundled sample could not be opened.")
+                + "\n\n" + error.localizedDescription
+        }
+    }
+
     func openFile(_ url: URL) async {
         if loading { return }
         if Self.isComicURL(url) {

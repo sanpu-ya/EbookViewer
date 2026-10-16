@@ -31,6 +31,8 @@ targets:
     type: application
     supportedDestinations: [macOS, iOS]
     sources:
+      # App/EbookViewer 以下をまとめて入れる。Samples/ の .epub と .cbz は
+      # そのままリソースとしてバンドルに入り、初期画面の「サンプル」から開く
       - path: App/EbookViewer
         excludes:
           - "Info.plist"
