@@ -50,5 +50,6 @@ CoreGraphics / CoreText で図形と文字だけで描いた自作の 6 ペー�
 
 - どちらのスクリプトも出力先を引数で変えられます (既定は `../App/EbookViewer/Samples/`)
 - ファイル名を変えるときは [`SampleBooks.swift`](../App/EbookViewer/SampleBooks.swift) の `fileName` も直します
-- 中身が変わるとアプリは Application Support に写したサンプルを入れ替えます
-  (大きさが変わらないと入れ替わらないので、確かめるときは Application Support/EbookViewer/Samples を消します)
+- 中身が変わるとアプリは写したサンプルを入れ替えます
+  (写し先は iOS が `Documents/`、macOS が `Application Support/EbookViewer/Samples/`。
+  大きさが変わらないと入れ替わらないので、確かめるときは写したファイルを消します)

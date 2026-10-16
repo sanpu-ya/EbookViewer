@@ -123,6 +123,8 @@ final class ReaderModel: BookContentProvider {
         settings = s
         positions = ReadingPositionStore.load()
         tocOpen = s.tocOpen
+        // 旧版がサンプルを写した場所 (iOS では「ファイル」アプリから見えない) から移す
+        SampleBook.migrateLegacyCopies()
     }
 
     func setTocOpen(_ open: Bool) {

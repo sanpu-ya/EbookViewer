@@ -66,9 +66,15 @@ EbookViewer の操作とキー割り当て、表示の設定です。
 同じ README に作り直すためのスクリプト (`make-epub.py` / `make-comic.swift`) の使い方もあります。
 
 バンドルの中は読み取り専用で、アプリを更新するとパスも変わってしまうため、
-初めて開くときに `Application Support/EbookViewer/Samples/` へ写してから開きます
+初めて開くときにアプリの中へ写してから開きます
 ([`SampleBooks.swift`](../EbookViewer.Apple/App/EbookViewer/SampleBooks.swift))。
 そのため読書位置も「最近開いたファイル」も普通のファイルと同じように残ります。
+
+写し先は iPhone / iPad では **Documents** です。Info.plist の `UIFileSharingEnabled` と
+`LSSupportsOpeningDocumentsInPlace` により「ファイル」アプリの「このiPhone内 → EbookViewer」に出るのは
+Documents だけなので、ここに置くとサンプルが「ファイル」アプリからも、アプリ内の「開く」のピッカー
+(ブラウズ / 最近使った項目) からも選べます。Mac は「ファイル」アプリに当たるものが無いので
+`Application Support/EbookViewer/Samples/` のままです。
 
 ## 設定と読書位置の保存
 
@@ -76,12 +82,13 @@ EbookViewer の操作とキー割り当て、表示の設定です。
 (サンドボックス内では `~/Library/Containers/com.sanpu-ya.EbookViewer/Data/Library/Application Support/EbookViewer/`)、
 次回同じファイルを開くと復元されます。「最近開いたファイル」はセキュリティスコープ付きブックマークで保持するので、サンドボックス内でも再度開けます。
 
-ファイルは原則として絶対パスで覚えますが、上の保存先の中にあるファイル (同梱サンプルを写したものなど) だけは
-`@data/Samples/kumo-no-ito.epub` のように**保存先からの相対パス**で覚えます。
-保存先の絶対パスにはアプリのコンテナ ID が入っていて、アプリを入れ直すと変わってしまい
+ファイルは原則として絶対パスで覚えますが、アプリの中にあるファイル (同梱サンプルを写したものなど) だけは
+`@docs/kumo-no-ito.epub` (Documents) `@data/...` (上の保存先) のように**そのディレクトリからの相対パス**で覚えます。
+これらの絶対パスにはアプリのコンテナ ID が入っていて、アプリを入れ直すと変わってしまい
 (シミュレーターは install のたび、実機も削除して入れ直すたび)、中身が残っていても履歴と読書位置が切れるためです。
-古い `settings.json` `positions.json` に絶対パスで入っているものは、読み込むときにこの形へ移し替えます
-(昔のコンテナを指す重複は新しい方を残します)。
+古い `settings.json` `positions.json` に絶対パスや旧版のサンプルの置き場所 (`@data/Samples/...`) で入っているものは、
+読み込むときにこの形へ移し替えます (同じものを指す重複は新しい方を残します)。
+旧版が `Application Support/EbookViewer/Samples/` に写したサンプルの実体も、起動時に写し先へ移します。
 
 ## ライセンス表示
 

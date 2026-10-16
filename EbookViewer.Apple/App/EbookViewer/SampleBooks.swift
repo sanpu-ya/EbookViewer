@@ -38,8 +38,8 @@ enum SampleBook: String, CaseIterable, Identifiable, Sendable {
     ///
     /// バンドルの中は読み取り専用で、しかもアプリを更新するとパスが変わってしまう
     /// (読書位置も「最近開いたファイル」もファイルのパスで覚えている)。
-    /// そこで初めて開くときに Application Support/EbookViewer/Samples へ写し、
-    /// 以後は普通のファイルと同じ経路で開く。
+    /// そこで初めて開くときに `AppDirectories.samples` へ写し、以後は普通のファイルと同じ経路で開く。
+    /// iOS の写し先は Documents なので、「ファイル」アプリと「開く」のピッカーからも選べる。
     func prepare() throws -> URL {
         let fm = FileManager.default
         let name = (fileName as NSString).deletingPathExtension
@@ -47,7 +47,7 @@ enum SampleBook: String, CaseIterable, Identifiable, Sendable {
         guard let source = Bundle.main.url(forResource: name, withExtension: ext) else {
             throw SampleBookError.notBundled
         }
-        let dir = AppDirectories.data.appendingPathComponent("Samples", isDirectory: true)
+        let dir = AppDirectories.samples
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let destination = dir.appendingPathComponent(fileName)
         // 中身が同じなら写し直さない (読書位置を残したまま、更新されたサンプルには入れ替わるように大きさで見る)
@@ -61,6 +61,36 @@ enum SampleBook: String, CaseIterable, Identifiable, Sendable {
 
     private static func size(of url: URL) -> Int? {
         (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+    }
+
+    /// 旧版が Application Support/EbookViewer/Samples へ写したサンプルを、いまの置き場所へ移す。
+    ///
+    /// iOS で写し先を Documents に変えたので、そのままでは同じサンプルが 2 か所に残り、
+    /// しかも古い方は「ファイル」アプリから見えない。移しておけば、更新した端末でも
+    /// 「最近」からそのまま開けて (履歴は `AppDirectories.migratedPath` が読み替える)、
+    /// すぐに「ファイル」アプリにも出る。移せなかったものは消す (必要ならバンドルから写し直される)。
+    static func migrateLegacyCopies() {
+        let fm = FileManager.default
+        let legacy = AppDirectories.data.appendingPathComponent("Samples", isDirectory: true)
+        let destination = AppDirectories.samples
+        guard legacy.standardizedFileURL != destination.standardizedFileURL,
+              let names = try? fm.contentsOfDirectory(atPath: legacy.path) else { return }
+        for name in names {
+            let from = legacy.appendingPathComponent(name)
+            let to = destination.appendingPathComponent(name)
+            do {
+                if fm.fileExists(atPath: to.path) {
+                    try fm.removeItem(at: from)
+                } else {
+                    try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+                    try fm.moveItem(at: from, to: to)
+                    AppDirectories.trace("moved sample \(name) to \(destination.path)")
+                }
+            } catch {
+                AppDirectories.trace("moving sample \(name) failed: \(error)")
+            }
+        }
+        try? fm.removeItem(at: legacy)
     }
 }
 
