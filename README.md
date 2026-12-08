@@ -2,6 +2,7 @@
 
 EPUB / MOBI / AZW3 とコミック (CBZ / CBR / PDF / 画像フォルダー) に対応した、縦書き日本語対応の電子書籍ビューアーです。
 Swift / SwiftUI で作られており、1 つのマルチプラットフォーム App ターゲットで macOS 14 以降と iOS / iPadOS 17 以降に対応します。
+横長の画面では、本文もコミックも紙の本を開いたように左右 2 ページの見開きで表示します ([見開き表示](docs/ui.md#見開き表示))。
 
 ## 対応形式
 
@@ -18,12 +19,18 @@ Swift / SwiftUI で作られており、1 つのマルチプラットフォー�
 必要なもの: Xcode 15 以降 (macOS 14 SDK)。
 
 1. `EbookViewer.Apple/EbookViewer.xcodeproj` を開く
-2. 署名の Team を設定する (Signing & Capabilities)
+2. 署名が要るとき (macOS 版、実機) は `EbookViewer.Apple/Config/Local.xcconfig` に Team ID を書く (下記)
 3. 実行先に "My Mac" または iOS シミュレーター / 実機を選んで Run
 
 macOS 版は App Sandbox + Hardened Runtime で動作し、WKWebView が独自スキームの本文を読み込むために `com.apple.security.network.client` (Outgoing Connections) の権限が必要です。
 
-署名の Team ID をリポジトリに残さないため、`project.yml` と `project.pbxproj` の `DEVELOPMENT_TEAM` は空にしてあります。Xcode で Team を選ぶと `project.pbxproj` に書き戻されるので、コミットに混ざるのを防ぐ pre-commit フックを同梱しています。clone したら一度だけ有効にしてください:
+署名の Team ID をリポジトリに残さないため、`DEVELOPMENT_TEAM` はプロジェクトに持たせず、git で追跡していない `EbookViewer.Apple/Config/Local.xcconfig` から読みます (追跡している `Config/Shared.xcconfig` が `#include?` で取り込み、ファイルが無ければ何も読みません)。署名が要るビルドをするときだけ、次の 1 行のファイルを作ってください。iOS シミュレーター向けのビルドには要りません:
+
+```bash
+echo 'DEVELOPMENT_TEAM = XXXXXXXXXX' > EbookViewer.Apple/Config/Local.xcconfig
+```
+
+それでも Xcode で Team を選び直すと `project.pbxproj` に書き戻されることがあるので、コミットに混ざるのを防ぐ pre-commit フックを同梱しています。clone したら一度だけ有効にしてください:
 
 ```bash
 git config core.hooksPath .githooks

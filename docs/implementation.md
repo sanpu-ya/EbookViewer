@@ -215,6 +215,15 @@ segment break transformation rules と同じく空白にせず詰めます。`id
 どちらも気になるときは WebView 表示に切り替えてください。本文の CSS をそのまま使うので、
 本に近い見た目になることがあります。
 
+横長の表示領域では、`STLabel` を 2 つ左右に並べて続く 2 ページを同時に出します (見開き)。
+1 ページに入る行数は表示領域の大きさで決まるので、**左右のページは必ず同じ幅**にします。
+幅が違うと 2 枚目の組み方が変わってページがつながりません。綴じ目を画面の中心
+(iPhone Duo のヒンジ) に合わせるときは、左右に割り当てられる狭い方の幅に揃え、
+広い側は余らせます。ページは偶数ページから組み、送りも 2 ページずつです。
+綴じ目の余白は上下左右の余白の 2 倍で、左右のページそれぞれに同じ幅の余白が付きます。
+ウインドウ全体の矩形は `ContentView` が `GeometryReader` で測って `ReaderModel` に渡します
+(セーフエリアの外側まで要るため。画面の情報を直接は見ません)。
+
 画像 (`<img>`) は本文に置き場所を 1 文字だけ残して取り出し、ImageIO でデコードして描きます。
 段落に 1 つだけ置かれた挿絵は 1 ページを使って表示し、本文に挟まれた小さな画像 (外字など) は
 行の中に収めます。読めなかった画像のところは空白になります。
@@ -262,7 +271,7 @@ EbookViewer.Apple/
     ContentView.swift        画面全体 (Mac/iPad: サイドバー + 本文、iPhone: 本文 + 目次シート)
     ReaderModel.swift        画面状態と操作 (開いている本、章・ページ、設定の反映)
     ReaderModel+Text.swift   STLabel 表示用に本文をプレーンテキストにして渡す
-    BookTextView.swift       STLabel のラッパー (ページ送り、キー・タップ・スワイプ操作)
+    BookTextView.swift       STLabel のラッパー (見開き、ページ送り、キー・タップ・スワイプ操作)
     BookWebView.swift        WKWebView のラッパーと JS ブリッジ
     BookSchemeHandler.swift  ebook:// スキームで本文・画像・CSS を配信
     ReaderSettings.swift     設定・読書位置・最近開いたファイルの保存
