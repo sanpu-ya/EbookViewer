@@ -48,6 +48,7 @@
 		778654FE9D11CF02642B1DB0 /* StoneEngine.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = StoneEngine.txt; sourceTree = "<group>"; };
 		78E2B2E5BB3E136C3AA10410 /* ReaderSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderSettings.swift; sourceTree = "<group>"; };
 		8192C12223348846FDBAC806 /* unrar.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = unrar.txt; sourceTree = "<group>"; };
+		8855CA19BEBCBD212D538D9A /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		8CE1414C00C14CF0749883EB /* EbookCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = EbookCore; path = EbookCore; sourceTree = SOURCE_ROOT; };
 		9AF6484DE06C5795E5BBAD24 /* EbookViewer.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = EbookViewer.txt; sourceTree = "<group>"; };
 		C01AEFFCE4A445D1986AB6C4 /* ComicImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicImageStore.swift; sourceTree = "<group>"; };
@@ -90,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				49FAE36028B63F0A91492557 /* App */,
+				C859775E5730184B7D7FCC25 /* Config */,
 				BC3C8264EB7AABA6E56BD34E /* Packages */,
 				6842D0AB97195740EC1DB003 /* Products */,
 			);
@@ -146,6 +148,14 @@
 			path = EbookViewer;
 			sourceTree = "<group>";
 		};
+		C859775E5730184B7D7FCC25 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				8855CA19BEBCBD212D538D9A /* Shared.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		D6C9D9DB19FAF0E81A7453BC /* Licenses */ = {
 			isa = PBXGroup;
 			children = (
@@ -191,7 +201,6 @@
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					7090B500A4D717E780122341 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -289,6 +298,7 @@
 		};
 		A4C9A442E0108260D510352C /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8855CA19BEBCBD212D538D9A /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -324,7 +334,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -382,6 +391,7 @@
 		};
 		D49FF52FAA2071BC0C70F3BB /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8855CA19BEBCBD212D538D9A /* Shared.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -417,7 +427,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;

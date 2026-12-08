@@ -23,8 +23,13 @@ settings:
     CURRENT_PROJECT_VERSION: "2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     SWIFT_STRICT_CONCURRENCY: minimal
-    DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
+
+# 署名の Team ID は公開リポジトリに入れないため、追跡しない
+# Config/Local.xcconfig に置き、Config/Shared.xcconfig から取り込む。
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
 
 targets:
   EbookViewer:

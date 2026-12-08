@@ -4,3 +4,6 @@
 xcuserdata/
 *.xcuserstate
 DerivedData/
+
+# 署名の Team ID (手元だけで持つ)
+EbookViewer.Apple/Config/Local.xcconfig

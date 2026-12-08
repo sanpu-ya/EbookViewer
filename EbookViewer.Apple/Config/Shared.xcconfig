@@ -1,0 +1,11 @@
+// プロジェクト共通のビルド設定 (project.yml の configFiles から読まれる)。
+//
+// Xcode の Signing & Capabilities で Team を選ぶと project.pbxproj に
+// Team ID が書き戻され、公開リポジトリに入ってしまう。そこで Team ID は
+// git で追跡しない Config/Local.xcconfig に置き、ここから取り込む
+// (ファイルが無ければ何も読まずに進む)。
+//
+// 手元で署名が要るビルド (macOS 版や実機) をするときは、Config/Local.xcconfig に
+// DEVELOPMENT_TEAM の行を 1 つ書く (値は Apple Developer の Team ID)。
+// iOS シミュレーター向けのビルドには要らない。
+#include? "Local.xcconfig"
