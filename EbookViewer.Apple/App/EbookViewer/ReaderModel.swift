@@ -82,6 +82,8 @@ final class ReaderModel: BookContentProvider {
     private var forwardStack: [ReadingPosition] = []
     private(set) var page = 0
     private(set) var pages = 1
+    /// いま出しているページ数 (見開きなら 2、単ページなら 1)。ステータス表示に使う。
+    private(set) var pageSpan = 1
     private(set) var tocItems: [TocItem] = []
     var selectedTocId: Int?
 
@@ -95,6 +97,9 @@ final class ReaderModel: BookContentProvider {
     var comicZoom: Double = 1
     /// コミック表示領域の大きさ (見開きの自動判定に使う)。ビューが更新する。
     var comicViewport: CGSize = .zero
+    /// ウインドウ全体 (セーフエリアを含む) のグローバル座標での矩形。ビューが更新する。
+    /// iPhone Duo のように画面が折れる端末で、見開きの綴じ目を画面の中心 (ヒンジ) に重ねるのに使う。
+    var windowFrame: CGRect = .zero
     /// フォルダーを開いているとき、ページを後から読めるよう維持しているスコープ付きアクセスの URL。
     @ObservationIgnored var comicScopedURL: URL?
 
@@ -528,9 +533,11 @@ final class ReaderModel: BookContentProvider {
     // MARK: - 本文表示からの通知 (WebView / STLabel 共通)
 
     /// 章の表示が整ったとき。
-    func contentReady(page: Int, pages: Int) {
+    /// - Parameter span: 一度に出しているページ数 (本文を見開きで出しているときは 2)。
+    func contentReady(page: Int, pages: Int, span: Int = 1) {
         self.page = page
         self.pages = max(1, pages)
+        self.pageSpan = max(1, span)
         readyFallbackTask?.cancel()
         hideLoading()
         updateStatus()
@@ -538,9 +545,11 @@ final class ReaderModel: BookContentProvider {
     }
 
     /// 章の中でページが変わったとき (表示領域が変わってページ数が変わったときも)。
-    func contentPageChanged(page: Int, pages: Int) {
+    /// - Parameter span: 一度に出しているページ数 (本文を見開きで出しているときは 2)。
+    func contentPageChanged(page: Int, pages: Int, span: Int = 1) {
         self.page = page
         self.pages = max(1, pages)
+        self.pageSpan = max(1, span)
         updateStatus()
         scheduleSave()
     }
@@ -765,7 +774,11 @@ final class ReaderModel: BookContentProvider {
         let engine = usesStoneEngine ? "stone" : "WebView"
         statusLeft = "\(bookTitle)\(author)   [\(format)]  \(isVerticalEffective ? String(localized: "Vertical") : String(localized: "Horizontal"))  \(engine)"
         let chapter = book.spine.count > 1 ? String(localized: "Chapter \(spineIndex + 1)/\(book.spine.count)") + "   " : ""
-        statusRight = chapter + String(localized: "Page \(page + 1)/\(pages)")
+        if pageSpan > 1, page + pageSpan <= pages {
+            statusRight = chapter + String(localized: "Pages \(page + 1)–\(page + pageSpan)/\(pages)")
+        } else {
+            statusRight = chapter + String(localized: "Page \(page + 1)/\(pages)")
+        }
     }
 
     func scheduleSave() {

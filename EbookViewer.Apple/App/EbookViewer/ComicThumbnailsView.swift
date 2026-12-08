@@ -1,13 +1,12 @@
 import SwiftUI
 import EbookCore
-#if canImport(UIKit)
-import UIKit
-#endif
 
 /// コミックのページ一覧 (サイドバー)。ComicInfo のブックマークがあれば先頭に並べ、その下にサムネイルを出す。
 /// タップするとそのページへ移動する。
 struct ComicThumbnailsView: View {
     @Bindable var model: ReaderModel
+    /// 一覧をシートで出しているとき (横幅が狭いとき) は、選択後に閉じて本文へ戻る。
+    var dismissesAfterSelection = false
 
     var body: some View {
         if let store = model.comicImages {
@@ -37,10 +36,7 @@ struct ComicThumbnailsView: View {
 
     private func select(_ page: Int) {
         model.goToComicPage(page)
-        #if !os(macOS)
-        // iPhone (シート表示) では選択後に本文へ戻る
-        if UIDevice.current.userInterfaceIdiom == .phone { model.setTocOpen(false) }
-        #endif
+        if dismissesAfterSelection { model.setTocOpen(false) }
     }
 
     /// ComicInfo の Bookmark (章など) の一覧。

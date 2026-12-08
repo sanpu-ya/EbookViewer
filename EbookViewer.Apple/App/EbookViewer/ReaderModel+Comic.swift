@@ -270,6 +270,15 @@ extension ReaderModel {
 
     // MARK: - 状態表示・保存
 
+    /// 表示領域の変化を受け取る。ウインドウのリサイズや折りたたみで見開きかどうかが変わるので、
+    /// 変わったらステータス表示を組み直す。
+    func setComicViewport(_ size: CGSize) {
+        guard comicViewport != size else { return }
+        let previousLayout = effectiveComicLayout
+        comicViewport = size
+        if effectiveComicLayout != previousLayout { updateComicStatus() }
+    }
+
     func updateComicStatus() {
         guard let comic else { return }
         let format: String

@@ -39,6 +39,16 @@ struct ContentView: View {
             }
             #endif
         }
+        .background {
+            // セーフエリアも含めたウインドウ全体の矩形を測る (見開きを画面の中心に合わせるのに使う)
+            GeometryReader { geo in
+                Color.clear
+                    .onChange(of: geo.frame(in: .global), initial: true) { _, frame in
+                        model.windowFrame = frame
+                    }
+            }
+            .ignoresSafeArea()
+        }
         .onAppear {
             columnVisibility = model.tocOpen ? .all : .detailOnly
             model.openRequested = { showOpenPanel = true }
@@ -97,7 +107,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: Binding(get: { model.tocOpen }, set: { model.setTocOpen($0) })) {
             NavigationStack {
-                TocView(model: model)
+                TocView(model: model, dismissesAfterSelection: true)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Close") { model.setTocOpen(false) }

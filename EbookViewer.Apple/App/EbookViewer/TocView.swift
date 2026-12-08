@@ -1,11 +1,11 @@
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 /// 目次パネル (サイドバー)。
 struct TocView: View {
     @Bindable var model: ReaderModel
+    /// 目次をシートで出しているとき (横幅が狭いとき) は、選択後に閉じて本文へ戻る。
+    /// サイドバー列の中では横幅のサイズクラスが compact になるため、シートかどうかは呼び出し側が渡す。
+    var dismissesAfterSelection = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,7 +27,7 @@ struct TocView: View {
 
             if model.isComic {
                 // コミックは目次の代わりにページのサムネイルを並べる
-                ComicThumbnailsView(model: model)
+                ComicThumbnailsView(model: model, dismissesAfterSelection: dismissesAfterSelection)
             } else {
                 List(model.tocItems, selection: $model.selectedTocId) { item in
                     Text(item.title)
@@ -39,10 +39,7 @@ struct TocView: View {
                 .onChange(of: model.selectedTocId) { _, newValue in
                     guard let id = newValue, let item = model.tocItems.first(where: { $0.id == id }) else { return }
                     model.selectToc(item)
-                    #if !os(macOS)
-                    // iPhone (シート表示) では選択後に本文へ戻る
-                    if UIDevice.current.userInterfaceIdiom == .phone { model.setTocOpen(false) }
-                    #endif
+                    if dismissesAfterSelection { model.setTocOpen(false) }
                 }
                 .overlay {
                     if model.tocItems.isEmpty {

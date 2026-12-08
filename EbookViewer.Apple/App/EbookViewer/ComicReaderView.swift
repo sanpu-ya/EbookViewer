@@ -22,11 +22,11 @@ struct ComicReaderView: View {
                 if model.comicIsWebtoon {
                     webtoon(viewport: geo.size)
                 } else {
-                    paged(viewport: geo.size)
+                    paged(viewport: geo.size, frame: geo.frame(in: .global))
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .onChange(of: geo.size, initial: true) { _, size in model.comicViewport = size }
+            .onChange(of: geo.size, initial: true) { _, size in model.setComicViewport(size) }
         }
         .background(Color(hex: model.comicBackgroundColorHex))
         .focusable()
@@ -47,17 +47,20 @@ struct ComicReaderView: View {
     // MARK: - 単ページ / 見開き
 
     @ViewBuilder
-    private func paged(viewport: CGSize) -> some View {
+    private func paged(viewport: CGSize, frame: CGRect) -> some View {
         let spread = model.currentComicSpreadDisplayOrder
-        let layout = pageLayout(spread: spread, viewport: viewport)
+        let layout = pageLayout(spread: spread, viewport: viewport, gutter: gutterX(spread: spread, viewport: viewport, frame: frame))
         let fits = layout.total.width <= viewport.width + 0.5 && layout.total.height <= viewport.height + 0.5
         ScrollView([.horizontal, .vertical], showsIndicators: !fits) {
             HStack(spacing: 0) {
                 ForEach(Array(spread.enumerated()), id: \.element) { item in
+                    // 折りたたみなどで表示領域が変わる途中は、spread と layout.sizes の数が食い違うことがある
+                    let size = item.offset < layout.sizes.count ? layout.sizes[item.offset] : .zero
                     pageImage(item.element)
-                        .frame(width: layout.sizes[item.offset].width, height: layout.sizes[item.offset].height)
+                        .frame(width: size.width, height: size.height)
                 }
             }
+            .offset(x: fits ? layout.shift : 0)
             .frame(width: max(layout.total.width, viewport.width), height: max(layout.total.height, viewport.height))
         }
         .scrollDisabled(fits)
@@ -73,9 +76,23 @@ struct ComicReaderView: View {
         #endif
     }
 
+    /// 見開きの綴じ目を重ねたい位置 (本文領域の左端からの x)。合わせないときは nil。
+    /// 画面が折れる端末 (iPhone Duo) で綴じ目をヒンジに重ねるため、ウインドウの中心を本文領域の座標に直して返す。
+    /// サイドバーを開いているなど、ウインドウの中心が本文領域の中ほどから外れているときは nil を返し、
+    /// これまで通り本文領域の中央に置く。
+    private func gutterX(spread: [Int], viewport: CGSize, frame: CGRect) -> CGFloat? {
+        // 2 ページを並べて領域に収める場合だけ。「幅に合わせる」「高さに合わせる」はスクロール前提なので合わせない
+        guard spread.count == 2, model.settings.comicFit == "page", model.comicZoom == 1 else { return nil }
+        guard viewport.width > 0, model.windowFrame.width > 0 else { return nil }
+        let x = model.windowFrame.midX - frame.minX
+        guard x > viewport.width * 0.35, x < viewport.width * 0.65 else { return nil }
+        return x
+    }
+
     /// 見開き内の各ページの表示サイズと全体のサイズ。縦横比は既知の寸法から求め、未知なら 0.7 とする。
-    private func pageLayout(spread: [Int], viewport: CGSize) -> (sizes: [CGSize], total: CGSize) {
-        guard !spread.isEmpty, viewport.width > 0, viewport.height > 0 else { return ([], .zero) }
+    /// gutter を渡すと、綴じ目がその位置に来るよう高さを抑え、中央揃えからのずれを shift で返す。
+    private func pageLayout(spread: [Int], viewport: CGSize, gutter: CGFloat?) -> (sizes: [CGSize], total: CGSize, shift: CGFloat) {
+        guard !spread.isEmpty, viewport.width > 0, viewport.height > 0 else { return ([], .zero, 0) }
         let aspects = spread.map { store?.aspectRatio($0) ?? 0.7 }
         let sum = aspects.reduce(0, +)
         var height: CGFloat
@@ -84,9 +101,19 @@ struct ComicReaderView: View {
         case "height": height = viewport.height
         default: height = min(viewport.height, viewport.width / sum)
         }
+        // 綴じ目を合わせるときは、左右それぞれに割り当てられる幅にも収める
+        if let gutter, aspects.count == 2 {
+            height = min(height, gutter / aspects[0], (viewport.width - gutter) / aspects[1])
+        }
         height = (height * model.comicZoom).rounded(.down)
         let sizes = aspects.map { CGSize(width: ($0 * height).rounded(.down), height: height) }
-        return (sizes, CGSize(width: sizes.reduce(0) { $0 + $1.width }, height: height))
+        let total = CGSize(width: sizes.reduce(0) { $0 + $1.width }, height: height)
+        var shift: CGFloat = 0
+        if let gutter, sizes.count == 2 {
+            // 中央揃えで置かれた位置から、綴じ目が gutter に来るまでの差
+            shift = (gutter - sizes[0].width) - (viewport.width - total.width) / 2
+        }
+        return (sizes, total, shift)
     }
 
     private var scrollAnchor: UnitPoint {
